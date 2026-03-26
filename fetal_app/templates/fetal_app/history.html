@@ -1,0 +1,66 @@
+{% extends "fetal_app/base.html" %}
+
+{% block title %}History | Fetal Prediction System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2>Prediction History</h2>
+    <p>
+        Review recent predictions stored by the application, including selected model,
+        birth-weight estimate, gestational age estimate, and delivery window.
+    </p>
+</div>
+
+<div class="card">
+    {% if records %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Created At</th>
+                    <th>Model</th>
+                    <th>Mother Age</th>
+                    <th>Father Age</th>
+                    <th>Current Week</th>
+                    <th>Birth Weight</th>
+                    <th>Final Weeks</th>
+                    <th>Delivery Date</th>
+                    <th>Window</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><a href="{% url 'record_detail' record.id %}">{{ record.id }}</a></td>
+                    <td>{{ record.created_at }}</td>
+                    <td>{{ record.model_used }}</td>
+                    <td>{{ record.mother_age }}</td>
+                    <td>{{ record.father_age }}</td>
+                    <td>{{ record.current_gestational_week }}</td>
+                    <td>
+                        {{ record.predicted_birth_weight_lb }} lb<br>
+                        <span class="muted">{{ record.predicted_birth_weight_kg }} kg / {{ record.predicted_birth_weight_g }} g</span>
+                    </td>
+                    <td>{{ record.predicted_final_weeks }} weeks</td>
+                    <td>{{ record.estimated_delivery_date }}</td>
+                    <td>{{ record.earliest_delivery_date }} to {{ record.latest_delivery_date }}</td>
+                    <td>
+                        <div class="btn-row" style="margin-top:0;">
+                            <a class="btn btn-secondary" href="{% url 'record_detail' record.id %}">View</a>
+                            <a class="btn btn-danger" href="{% url 'delete_record' record.id %}">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        No prediction history found yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

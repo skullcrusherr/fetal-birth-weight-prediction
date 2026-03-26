@@ -1,0 +1,33 @@
+{% extends "fetal_app/base.html" %}
+
+{% block title %}Delete Record | Fetal Prediction System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2>Delete Prediction Record</h2>
+    <p>
+        You are about to remove a saved prediction from the database.
+        This action cannot be undone.
+    </p>
+</div>
+
+<div class="card" style="max-width:760px; margin:0 auto;">
+    <div class="section">
+        <h3>Confirm Deletion</h3>
+        <p><strong>Record ID:</strong> {{ record.id }}</p>
+        <p><strong>Model:</strong> {{ record.model_used }}</p>
+        <p><strong>Created At:</strong> {{ record.created_at }}</p>
+        <p><strong>Predicted Birth Weight:</strong> {{ record.predicted_birth_weight_lb }} lb</p>
+        <p><strong>Estimated Delivery Date:</strong> {{ record.estimated_delivery_date }}</p>
+
+        <div class="btn-row">
+            <form method="post" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            </form>
+            <a href="{% url 'record_detail' record.id %}" class="btn btn-secondary">Cancel</a>
+            <a href="{% url 'history' %}" class="btn btn-secondary">Back to History</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

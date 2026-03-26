@@ -1,0 +1,151 @@
+{% extends "fetal_app/base.html" %}
+
+{% block title %}Record Detail | Fetal Prediction System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2>Prediction Record #{{ record.id }}</h2>
+    <p>
+        Full breakdown of the saved prediction, including maternal inputs,
+        pregnancy features, medical indicators, and final ML outputs.
+    </p>
+    <div class="btn-row" style="margin-top:16px;">
+        <a class="btn btn-secondary" href="{% url 'history' %}">Back to History</a>
+        <a class="btn btn-danger" href="{% url 'delete_record' record.id %}">Delete Record</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section">
+        <h3>Prediction Summary</h3>
+        <div class="stats-grid">
+            <div class="metric-card"><h4>Model Used</h4><p>{{ record.model_used }}</p></div>
+            <div class="metric-card"><h4>Created At</h4><p>{{ record.created_at }}</p></div>
+            <div class="metric-card"><h4>Birth Weight</h4><p>{{ record.predicted_birth_weight_lb }} lb</p></div>
+            <div class="metric-card"><h4>Birth Weight (kg / g)</h4><p>{{ record.predicted_birth_weight_kg }} kg / {{ record.predicted_birth_weight_g }} g</p></div>
+            <div class="metric-card"><h4>Final Gestational Age</h4><p>{{ record.predicted_final_weeks }} weeks</p></div>
+            <div class="metric-card"><h4>Estimated Delivery Date</h4><p>{{ record.estimated_delivery_date }}</p></div>
+        </div>
+
+        <div class="interpretation">
+            <p><strong>Birth Weight Interpretation:</strong> {{ record.birth_weight_interpretation }}</p>
+            <p><strong>Gestational Interpretation:</strong> {{ record.gestation_interpretation }}</p>
+            <p><strong>Delivery Window:</strong> {{ record.earliest_delivery_date }} to {{ record.latest_delivery_date }}</p>
+        </div>
+
+        {% if record.shap_values %}
+            {{ record.shap_values|json_script:"record-shap-data" }}
+        <div class="section" style="margin-top:22px;">
+            <h3>SHAP Explanation (Top Factors)</h3>
+            <canvas id="recordShapBarChart" style="max-width:100%; height:320px;"></canvas>
+            <div class="table-wrap" style="margin-top:14px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Input Value</th>
+                            <th>SHAP Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in record.shap_values %}
+                        <tr>
+                            <td>{{ item.feature }}</td>
+                            <td>{{ item.input }}</td>
+                            <td>{{ item.shap|floatformat:4 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <script>
+                (function(){
+                    const shap = JSON.parse(document.getElementById('record-shap-data').textContent);
+                    if (!shap || shap.length === 0) return;
+                    const labels = shap.map( item => item.feature );
+                    const values = shap.map( item => item.shap );
+                    const colors = values.map(v => v >= 0 ? 'rgba(37, 99, 235, 0.8)' : 'rgba(220, 38, 38, 0.8)');
+                    const ctx = document.getElementById('recordShapBarChart');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'SHAP Contribution',
+                                    data: values,
+                                    backgroundColor: colors,
+                                    borderColor: colors.map(c => c.replace('0.8','1')),
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                scales: {
+                                    x: { title: { display: true, text: 'SHAP value' } }
+                                },
+                                plugins: {
+                                    legend: { display: false }
+                                }
+                            }
+                        });
+                    }
+                })();
+            </script>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h3>Parent Details</h3>
+        <div class="grid">
+            <div class="metric-card"><h4>Mother Age</h4><p>{{ record.mother_age }}</p></div>
+            <div class="metric-card"><h4>Father Age</h4><p>{{ record.father_age }}</p></div>
+            <div class="metric-card"><h4>Marital Status</h4><p>{{ record.marital }}</p></div>
+            <div class="metric-card"><h4>Infant Sex</h4><p>{{ record.sex }}</p></div>
+            <div class="metric-card"><h4>Mother Education</h4><p>{{ record.mother_education }}</p></div>
+            <div class="metric-card"><h4>Father Education</h4><p>{{ record.father_education }}</p></div>
+            <div class="metric-card"><h4>Mother Race</h4><p>{{ record.mother_race }}</p></div>
+            <div class="metric-card"><h4>Father Race</h4><p>{{ record.father_race }}</p></div>
+            <div class="metric-card"><h4>Mother Hispanic Origin</h4><p>{{ record.mother_hispanic_origin }}</p></div>
+            <div class="metric-card"><h4>Father Hispanic Origin</h4><p>{{ record.father_hispanic_origin }}</p></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Pregnancy Details</h3>
+        <div class="grid">
+            <div class="metric-card"><h4>Current Gestational Week</h4><p>{{ record.current_gestational_week }}</p></div>
+            <div class="metric-card"><h4>Weight Gained</h4><p>{{ record.gained }}</p></div>
+            <div class="metric-card"><h4>Prenatal Visits</h4><p>{{ record.visits }}</p></div>
+            <div class="metric-card"><h4>Total Pregnancies</h4><p>{{ record.total_pregnancies }}</p></div>
+            <div class="metric-card"><h4>Previous Infant Deaths</h4><p>{{ record.previous_infant_deaths }}</p></div>
+            <div class="metric-card"><h4>Previous Term Births</h4><p>{{ record.previous_term_births }}</p></div>
+            <div class="metric-card"><h4>Previous Pregnancy Losses</h4><p>{{ record.previous_pregnancy_losses }}</p></div>
+            <div class="metric-card"><h4>Cigarettes Per Day</h4><p>{{ record.cigarettes_per_day }}</p></div>
+            <div class="metric-card"><h4>Drinks Per Week</h4><p>{{ record.drinks_per_week }}</p></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Medical Conditions</h3>
+        <div class="grid">
+            <div class="metric-card"><h4>Anemia</h4><p>{{ record.anemia }}</p></div>
+            <div class="metric-card"><h4>Cardiac</h4><p>{{ record.cardiac }}</p></div>
+            <div class="metric-card"><h4>Lung Disease</h4><p>{{ record.aclung }}</p></div>
+            <div class="metric-card"><h4>Diabetes</h4><p>{{ record.diabetes }}</p></div>
+            <div class="metric-card"><h4>Herpes</h4><p>{{ record.herpes }}</p></div>
+            <div class="metric-card"><h4>Hydramnios</h4><p>{{ record.hydram }}</p></div>
+            <div class="metric-card"><h4>Hemoglobinopathy</h4><p>{{ record.hemoglob }}</p></div>
+            <div class="metric-card"><h4>Chronic Hypertension</h4><p>{{ record.hyperch }}</p></div>
+            <div class="metric-card"><h4>Pregnancy Hypertension</h4><p>{{ record.hyperpr }}</p></div>
+            <div class="metric-card"><h4>Eclampsia</h4><p>{{ record.eclamp }}</p></div>
+            <div class="metric-card"><h4>Cervix Issue</h4><p>{{ record.cervix }}</p></div>
+            <div class="metric-card"><h4>Previous Infant &lt; 4000g</h4><p>{{ record.pinfant }}</p></div>
+            <div class="metric-card"><h4>Renal Disease</h4><p>{{ record.renal }}</p></div>
+            <div class="metric-card"><h4>Rh Sensitization</h4><p>{{ record.rhsen }}</p></div>
+            <div class="metric-card"><h4>Uterine Bleeding</h4><p>{{ record.uterine }}</p></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

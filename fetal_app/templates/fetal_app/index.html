@@ -1,0 +1,219 @@
+{% extends "fetal_app/base.html" %}
+
+{% block title %}Prediction | Fetal Prediction System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2>Fetal Birth Weight and Delivery Prediction</h2>
+    <p>
+        Enter maternal, pregnancy, and health-related details to estimate birth weight,
+        final gestational age, and delivery window using the improved machine learning models.
+    </p>
+    <div class="btn-row" style="margin-top:16px;">
+        <a class="btn btn-secondary" href="{% url 'history' %}">View Prediction History</a>
+    </div>
+</div>
+
+<form method="post" class="card">
+    {% csrf_token %}
+
+    <div class="section">
+        <h3>Prediction Settings</h3>
+        <div class="grid">
+            <div class="field">
+                {{ form.model_choice.label_tag }}
+                {{ form.model_choice }}
+                {% if form.model_choice.help_text %}<div class="helptext">{{ form.model_choice.help_text }}</div>{% endif %}
+                {% if form.model_choice.errors %}<div class="errors">{{ form.model_choice.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+                {{ form.current_date.label_tag }}
+                {{ form.current_date }}
+                {% if form.current_date.help_text %}<div class="helptext">{{ form.current_date.help_text }}</div>{% endif %}
+                {% if form.current_date.errors %}<div class="errors">{{ form.current_date.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+                {{ form.current_gestational_week.label_tag }}
+                {{ form.current_gestational_week }}
+                {% if form.current_gestational_week.help_text %}<div class="helptext">{{ form.current_gestational_week.help_text }}</div>{% endif %}
+                {% if form.current_gestational_week.errors %}<div class="errors">{{ form.current_gestational_week.errors }}</div>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Parent Details</h3>
+        <div class="grid">
+            {% for field in form %}
+                {% if field.name == "SEX" or field.name == "MARITAL" or field.name == "FAGE" or field.name == "MAGE" or field.name == "FEDUC" or field.name == "MEDUC" or field.name == "RACEMOM" or field.name == "RACEDAD" or field.name == "HISPMOM" or field.name == "HISPDAD" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="errors">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Pregnancy Details</h3>
+        <div class="grid">
+            {% for field in form %}
+                {% if field.name == "GAINED" or field.name == "VISITS" or field.name == "TOTALP" or field.name == "BDEAD" or field.name == "TERMS" or field.name == "LOUTCOME" or field.name == "CIGNUM" or field.name == "DRINKNUM" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="errors">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Medical Conditions</h3>
+        <div class="grid">
+            {% for field in form %}
+                {% if field.name == "ANEMIA" or field.name == "CARDIAC" or field.name == "ACLUNG" or field.name == "DIABETES" or field.name == "HERPES" or field.name == "HYDRAM" or field.name == "HEMOGLOB" or field.name == "HYPERCH" or field.name == "HYPERPR" or field.name == "ECLAMP" or field.name == "CERVIX" or field.name == "PINFANT" or field.name == "RENAL" or field.name == "RHSEN" or field.name == "UTERINE" %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="errors">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Generate Prediction</button>
+        <a href="{% url 'history' %}" class="btn btn-secondary">Open History</a>
+    </div>
+</form>
+
+{% if result %}
+<div class="card" style="margin-top:22px;">
+    <div class="section">
+        <h3>Prediction Results</h3>
+        <p><strong>Selected Model:</strong> <span class="pill">{{ result.selected_model }}</span></p>
+
+        <div class="result-grid">
+            <div class="metric-card">
+                <h4>Birth Weight</h4>
+                <p>{{ result.predicted_birth_weight_lb }} lb</p>
+            </div>
+
+            <div class="metric-card">
+                <h4>Birth Weight in Kilograms</h4>
+                <p>{{ result.predicted_birth_weight_kg }} kg</p>
+            </div>
+
+            <div class="metric-card">
+                <h4>Birth Weight in Grams</h4>
+                <p>{{ result.predicted_birth_weight_g }} g</p>
+            </div>
+
+            <div class="metric-card">
+                <h4>Predicted Final Gestational Age</h4>
+                <p>{{ result.predicted_final_weeks }} weeks</p>
+            </div>
+
+            <div class="metric-card">
+                <h4>Remaining Duration</h4>
+                <p>{{ result.remaining_weeks }} weeks</p>
+            </div>
+
+            <div class="metric-card">
+                <h4>Estimated Delivery Date</h4>
+                <p>{{ result.predicted_date }}</p>
+            </div>
+        </div>
+
+        <div class="interpretation">
+            <p><strong>Birth Weight Interpretation:</strong> {{ result.birth_weight_interpretation }}</p>
+            <p><strong>Gestational Interpretation:</strong> {{ result.gestation_interpretation }}</p>
+            <p><strong>Delivery Window:</strong> {{ result.earliest_date }} to {{ result.latest_date }}</p>
+        </div>
+        {% if result.shap_values %}
+            {{ result.shap_values|json_script:"shap-data" }}
+            <div class="card" style="margin-top:22px;">
+    <div class="section">
+        <h3>Top Influencing Factors</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Input Value</th>
+                        <th>SHAP Impact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in result.shap_values %}
+                    <tr>
+                        <td>{{ item.feature }}</td>
+                        <td>{{ item.input }}</td>
+                        <td>{{ item.shap|floatformat:4 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="note">
+            SHAP values show how much each feature contributes to the prediction. Positive values increase the predicted birth weight, negative values decrease it.
+        </p>
+
+        <div class="section" style="margin-top:22px;">
+            <h4>SHAP Feature Impact Chart</h4>
+            <canvas id="shapBarChart" style="max-width:100%; height:320px;"></canvas>
+            <script>
+                (function(){
+                    const shap = JSON.parse(document.getElementById('shap-data').textContent);
+                    if (!shap || shap.length === 0) return;
+                    const labels = shap.map( item => item.feature );
+                    const values = shap.map( item => item.shap );
+                    const colors = values.map(v => v >= 0 ? 'rgba(37, 99, 235, 0.8)' : 'rgba(220, 38, 38, 0.8)');
+                    const ctx = document.getElementById('shapBarChart');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'SHAP Contribution',
+                                    data: values,
+                                    backgroundColor: colors,
+                                    borderColor: colors.map(c=>c.replace('0.8','1')), 
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                scales: {
+                                    x: { title: { display: true, text: 'SHAP value' } }
+                                },
+                                plugins: {
+                                    legend: { display: false }
+                                }
+                            }
+                        });
+                    }
+                })();
+            </script>
+        </div>
+    </div>
+</div>
+{% endif %}
+        <p class="note">
+            This is an ML-based estimate and not a confirmed clinical diagnosis or due date.
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

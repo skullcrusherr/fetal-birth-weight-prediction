@@ -1,0 +1,28 @@
+{
+    "weeks_support_model": {
+        "mae": 1.6059566926873374,
+        "rmse": 2.3353668772734366,
+        "r2": 0.11480933979742547
+    },
+    "direct_birth_weight_model": {
+        "mae": 0.9129486407401294,
+        "rmse": 1.2224172814041363,
+        "r2": 0.14592612511554237
+    },
+    "context_birth_weight_model_actual_weeks": {
+        "mae": 0.7688339897514095,
+        "rmse": 0.9897832404838259,
+        "r2": 0.4400662216884641
+    },
+    "context_birth_weight_model_predicted_weeks": {
+        "mae": 0.9148106235841792,
+        "rmse": 1.2253155571291032,
+        "r2": 0.1418714114634121
+    },
+    "ensemble_birth_weight_model": {
+        "mae": 0.9115117624019965,
+        "rmse": 1.2202700748070225,
+        "r2": 0.1489238943134239
+    },
+    "recommended_runtime_model": "xgboost_ensemble"
+}

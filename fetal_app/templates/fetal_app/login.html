@@ -1,0 +1,15 @@
+{% extends "fetal_app/base.html" %}
+
+{% block content %}
+<div class="card" style="max-width:500px;margin:40px auto;">
+    <h2>Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary">Login</button>
+    </form>
+    <p style="margin-top:10px;">
+        Don't have an account? <a href="{% url 'signup' %}">Sign up</a>
+    </p>
+</div>
+{% endblock %}

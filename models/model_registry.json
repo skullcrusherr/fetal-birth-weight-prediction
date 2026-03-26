@@ -1,0 +1,52 @@
+{
+    "birth_weight_models": {
+        "xgboost_ensemble": {
+            "name": "Tuned XGBoost Birth Weight Ensemble",
+            "files": [
+                "models/xgboost_birth_weight_model.pkl",
+                "models/xgboost_birth_weight_with_weeks_model.pkl",
+                "models/extra_trees_gestational_weeks_regressor.pkl"
+            ],
+            "target": "BWEIGHT",
+            "type": "ensemble"
+        },
+        "xgboost_direct": {
+            "name": "Direct XGBoost Birth Weight Regressor",
+            "file": "models/xgboost_birth_weight_model.pkl",
+            "target": "BWEIGHT",
+            "type": "regression"
+        }
+    },
+    "delivery_models": {
+        "preterm_xgboost": {
+            "name": "XGBoost Preterm Classifier",
+            "file": "models/xgboost_preterm_classifier.pkl",
+            "target": "PRETERM",
+            "type": "classification"
+        },
+        "preterm_rf": {
+            "name": "RandomForest Preterm Classifier",
+            "file": "models/randomforest_preterm_classifier.pkl",
+            "target": "PRETERM",
+            "type": "classification"
+        },
+        "weeks_xgboost": {
+            "name": "XGBoost Gestational Weeks Regressor",
+            "file": "models/xgboost_gestational_weeks_regressor.pkl",
+            "target": "WEEKS",
+            "type": "regression"
+        },
+        "weeks_rf": {
+            "name": "RandomForest Gestational Weeks Regressor",
+            "file": "models/randomforest_gestational_weeks_regressor.pkl",
+            "target": "WEEKS",
+            "type": "regression"
+        },
+        "weeks_extra": {
+            "name": "ExtraTrees Gestational Weeks Regressor",
+            "file": "models/extra_trees_gestational_weeks_regressor.pkl",
+            "target": "WEEKS",
+            "type": "regression"
+        }
+    }
+}

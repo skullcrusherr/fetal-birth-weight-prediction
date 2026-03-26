@@ -1,0 +1,20 @@
+[
+    {
+        "model": "XGBoost Gestational Weeks Regressor",
+        "mae": 1.6055082584509013,
+        "rmse": 2.3356617351124025,
+        "r2": 0.11458580157339782
+    },
+    {
+        "model": "RandomForest Gestational Weeks Regressor",
+        "mae": 1.6081167114934822,
+        "rmse": 2.342240529242336,
+        "r2": 0.10959093340174042
+    },
+    {
+        "model": "ExtraTrees Gestational Weeks Regressor",
+        "mae": 1.6059566926873374,
+        "rmse": 2.3353668772734366,
+        "r2": 0.11480933979742547
+    }
+]

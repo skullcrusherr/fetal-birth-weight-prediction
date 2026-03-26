@@ -1,0 +1,18 @@
+[
+    {
+        "model": "XGBoost Preterm Classifier",
+        "accuracy": 0.8105029585798816,
+        "precision": 0.022922636103151862,
+        "recall": 0.4888888888888889,
+        "f1": 0.04379198805673053,
+        "roc_auc": 0.7688109452736319
+    },
+    {
+        "model": "RandomForest Preterm Classifier",
+        "accuracy": 0.9911242603550295,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.8239513543394141
+    }
+]

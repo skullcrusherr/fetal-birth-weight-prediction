@@ -1,0 +1,17 @@
+# Web Framework
+Django==5.0.6
+
+# Data Science & ML
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+xgboost==2.0.3
+joblib==1.4.2
+scipy==1.13.1
+
+# Visualization & Explainability
+matplotlib==3.9.0
+shap==0.45.0
+
+# Database
+PyMySQL==1.1.1
