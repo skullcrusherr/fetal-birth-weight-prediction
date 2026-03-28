@@ -1,0 +1,213 @@
+# Birth Weight Prediction Project - Running Guide
+
+## Overview
+This is a Django-based web application for predicting fetal birth weight using machine learning models. The app takes maternal and fetal health parameters as input and provides birth weight predictions along with delivery date estimates.
+
+## Prerequisites
+- Python 3.8 or higher
+- pip (Python package manager)
+- Virtual environment (recommended)
+
+## Project Structure
+```
+birth_weight_prediction/
+├── config/                 # Django project settings
+├── fetal_app/             # Main Django app
+│   ├── models.py         # Database models
+│   ├── views.py          # View functions
+│   ├── forms.py          # Form definitions
+│   ├── predictor.py      # ML prediction functions
+│   ├── templates/        # HTML templates
+│   └── tests.py          # Test files
+├── models/               # Trained ML models
+├── manage.py            # Django management script
+├── requirements.txt     # Python dependencies
+└── db.sqlite3          # SQLite database
+```
+
+## Installation & Setup
+
+### 1. Create Virtual Environment
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+```
+
+### 2. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Database Setup
+The project uses SQLite database. Migrations are already applied.
+```bash
+python manage.py migrate
+```
+
+### 4. Collect Static Files (if needed)
+```bash
+python manage.py collectstatic
+```
+
+## Running the Application
+
+### Start Development Server
+```bash
+python manage.py runserver
+```
+- Access the app at: http://127.0.0.1:8000/
+- The main prediction form is on the home page
+
+### Features Available:
+- **Prediction Form**: Input maternal/fetal data to get birth weight predictions
+- **History**: View previous predictions
+- **Record Details**: Detailed view of individual predictions
+- **Delete Records**: Remove prediction records
+
+## Training Models (Optional)
+
+The project includes pre-trained models, but you can retrain them:
+
+### Train Birth Weight Models
+```bash
+python train_models.py
+```
+
+### Train Delivery/Gestational Age Models
+```bash
+python train_delivery_models.py
+```
+
+### Inspect Trained Models
+```bash
+python inspect_model.py
+```
+
+## Running Tests
+
+### Run All Tests
+```bash
+python manage.py test
+```
+
+### Run Specific Test Files
+```bash
+# Test models
+python manage.py test fetal_app.test_models
+
+# Test forms
+python manage.py test fetal_app.test_forms
+
+# Test predictor functions
+python manage.py test fetal_app.test_predictor
+
+# Test views
+python manage.py test fetal_app.test_views
+
+# Test integration
+python manage.py test fetal_app.test_integration
+```
+
+### Test Coverage
+- **test_models.py**: Tests PredictionRecord model creation and validation
+- **test_forms.py**: Tests PredictionForm validation
+- **test_predictor.py**: Tests ML prediction functions
+- **test_views.py**: Tests Django views and HTTP responses
+- **test_integration.py**: End-to-end testing of prediction workflow
+
+## Using the Prediction API
+
+### Manual Testing
+Run the included test script:
+```bash
+python test_prediction.py
+```
+
+### API Endpoints
+- `GET /` - Prediction form
+- `POST /` - Submit prediction request
+- `GET /history/` - View prediction history
+- `GET /history/<id>/` - View specific record
+- `POST /history/<id>/delete/` - Delete record
+
+## Data Exploration
+
+### Run EDA (Exploratory Data Analysis)
+```bash
+python eda.py
+```
+
+## Model Information
+
+### Available Models
+- XGBoost Ensemble (recommended)
+- Direct XGBoost
+- Cosine KNN (semantic similarity)
+
+### Model Files Location
+- `models/xgboost_birth_weight_model.pkl`
+- `models/cosine_knn_birth_weight_model.pkl`
+- `models/xgboost_gestational_weeks_regressor.pkl`
+
+### Model Metrics
+- View metrics in `models/metrics.json`
+- Gestational weeks metrics in `models/gestational_weeks_metrics.json`
+
+## Troubleshooting
+
+### Common Issues
+
+1. **ModuleNotFoundError**: Ensure virtual environment is activated
+   ```bash
+   source .venv/bin/activate
+   ```
+
+2. **Database errors**: Run migrations
+   ```bash
+   python manage.py migrate
+   ```
+
+3. **Port already in use**: Use different port
+   ```bash
+   python manage.py runserver 8001
+   ```
+
+4. **Model loading errors**: Ensure model files exist in `models/` directory
+
+### Environment Variables
+No environment variables required for basic functionality.
+
+## Deployment
+
+For production deployment:
+1. Set `DEBUG = False` in `config/settings.py`
+2. Configure static files serving
+3. Use a production WSGI server (gunicorn, uwsgi)
+4. Set up proper database (PostgreSQL recommended)
+5. Configure HTTPS
+
+## Development
+
+### Adding New Features
+1. Create/modify models in `fetal_app/models.py`
+2. Update forms in `fetal_app/forms.py`
+3. Add views in `fetal_app/views.py`
+4. Create templates in `fetal_app/templates/`
+5. Add URL patterns in `fetal_app/urls.py`
+
+### Testing New Features
+1. Write tests in appropriate test file
+2. Run tests: `python manage.py test`
+3. Check code coverage
+
+## Support
+
+For issues or questions:
+- Check the README.md file
+- Review Django documentation
+- Check scikit-learn/XGBoost documentation for ML components
+
+---
+
+Last updated: March 27, 2026</content>
+<parameter name="filePath">/home/parzival/Downloads/birth_weight_prediction/running.txt
